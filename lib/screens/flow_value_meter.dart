@@ -1,0 +1,147 @@
+import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hydra/constants.dart';
+import 'package:hydra/widgets/appbar.dart';
+import 'package:hydra/widgets/custom_submit_button.dart';
+import 'package:syncfusion_flutter_gauges/gauges.dart';
+
+class WaterFlowLevel extends StatefulWidget {
+  const WaterFlowLevel({super.key});
+
+  @override
+  State<WaterFlowLevel> createState() => _WaterFlowLevelState();
+}
+
+class _WaterFlowLevelState extends State<WaterFlowLevel> {
+  double _currentWaterFlowLevel = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTurbidityValue();
+  }
+
+  Future<void> _fetchTurbidityValue() async {
+    final databaseReference = FirebaseDatabase.instance.ref();
+    final DatabaseEvent event = await databaseReference.child('sensors').once();
+    final DataSnapshot snapshot = event.snapshot;
+
+    if (snapshot.value != null) {
+      final data = snapshot.value as Map<dynamic, dynamic>;
+      if (data.containsKey('flow Rate')) {
+        try {
+          double phValue = double.parse(data['flow Rate'].toString());
+          setState(() {
+            _currentWaterFlowLevel = phValue;
+          });
+        } catch (e) {
+          // print('Error parsing pH value: $e');
+          setState(() {
+            _currentWaterFlowLevel = 0;
+          });
+        }
+      } else {
+        //  print('pH value not found in the database');
+        setState(() {
+          _currentWaterFlowLevel = 0;
+        });
+      }
+    } else {
+      // print('Database snapshot is null');
+      setState(() {
+        _currentWaterFlowLevel = 0; // or any default value
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: const CustomAppBar(
+        showTitle: false,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: kHorizontalPadding,
+            vertical: kVerticalPadding,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Flow Rate',
+                  style: GoogleFonts.inter(
+                    color: Colors.black,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 40,),
+                Container(
+                  decoration: ShapeDecoration(
+                    color: kWhite,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(
+                        color: kGrey,
+                      ),
+                    ),
+                  ),
+                  child: SfRadialGauge(axes: <RadialAxis>[
+                    RadialAxis(
+                      minimum: 0,
+                      maximum: 1000,
+                      ranges: <GaugeRange>[
+                        GaugeRange(startValue: 0, endValue: 1000, color: Colors.yellow),
+
+                      ],
+                      pointers: <GaugePointer>[
+                        NeedlePointer(value: _currentWaterFlowLevel),
+                      ],
+                    )
+                  ]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 40),
+                  child: Center(
+                    child: Container(
+                      height: 60,
+                      width: 200,
+                      decoration: ShapeDecoration(
+                        color: kWhite,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: BorderSide(color: kGrey)),
+                      ),
+                      child: Center(
+                        child: Text(
+                          "${_currentWaterFlowLevel.toStringAsFixed(2)} mlpm",
+                          style: GoogleFonts.inter(
+                            fontSize: 25,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 100,),
+                CustomSubmitButton(
+                  title: 'Refresh',
+                  color: kDarkBlue,
+                  titleColor: kWhite,
+                  onTap: () {
+                    _fetchTurbidityValue();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

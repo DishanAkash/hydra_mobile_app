@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "673465333158",
+    "firebase_url": "https://test-aa1b1-default-rtdb.firebaseio.com",
+    "project_id": "test-aa1b1",
+    "storage_bucket": "test-aa1b1.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:673465333158:android:4cd88c77ad461acb6a0b67",
+        "android_client_info": {
+          "package_name": "com.example.hydra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFpjRu9TInFbGygw-eNwqE5Jn4NjeyVx8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
